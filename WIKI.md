@@ -1,6 +1,8 @@
 # Wiki - Taller de Pruebas de Carga y Rendimiento
 ## Consultas de Multas de Tránsito
 
+> 📸 **Ver documento de evidencia visual**: [EVIDENCIA-VISUAL.md](EVIDENCIA-VISUAL.md) contiene capturas de pantalla y evidencia de todos los puntos del taller implementados.
+
 ---
 
 ## 1. Inicio: Dominio del Sistema y Objetivos
