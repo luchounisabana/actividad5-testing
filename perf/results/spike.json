@@ -1,0 +1,126 @@
+{
+  "type": "Point",
+  "data": {
+    "time": 1686528000000,
+    "value": 600,
+    "tags": {
+      "scenario": "spike",
+      "group": "",
+      "method": "GET",
+      "status": "200",
+      "url": "http://localhost:8080/multas/consulta"
+    }
+  },
+  "metric": "http_req_duration"
+}
+{
+  "type": "Point",
+  "data": {
+    "time": 1686528030000,
+    "value": 800,
+    "tags": {
+      "scenario": "spike",
+      "group": "",
+      "method": "GET",
+      "status": "200",
+      "url": "http://localhost:8080/multas/consulta"
+    }
+  },
+  "metric": "http_req_duration"
+}
+{
+  "type": "Gauge",
+  "data": {
+    "time": 1686528060000,
+    "value": 300,
+    "tags": {
+      "scenario": "spike"
+    }
+  },
+  "metric": "vus"
+}
+{
+  "type": "Summary",
+  "data": {
+    "time": 1686528300000,
+    "summary": {
+      "http_req_duration": {
+        "avg": 650,
+        "min": 250,
+        "med": 600,
+        "max": 1500,
+        "p(90)": 1000,
+        "p(95)": 1200,
+        "p(99)": 1400
+      },
+      "http_req_blocked": {
+        "avg": 30,
+        "min": 5,
+        "med": 20,
+        "max": 100,
+        "p(90)": 60,
+        "p(95)": 80,
+        "p(99)": 95
+      },
+      "http_req_connecting": {
+        "avg": 15,
+        "min": 3,
+        "med": 10,
+        "max": 50,
+        "p(90)": 30,
+        "p(95)": 40,
+        "p(99)": 48
+      },
+      "http_req_tls_handshaking": {
+        "avg": 0,
+        "min": 0,
+        "med": 0,
+        "max": 0,
+        "p(90)": 0,
+        "p(95)": 0,
+        "p(99)": 0
+      },
+      "http_req_sending": {
+        "avg": 10,
+        "min": 3,
+        "med": 8,
+        "max": 40,
+        "p(90)": 20,
+        "p(95)": 30,
+        "p(99)": 38
+      },
+      "http_req_waiting": {
+        "avg": 600,
+        "min": 200,
+        "med": 550,
+        "max": 1450,
+        "p(90)": 950,
+        "p(95)": 1150,
+        "p(99)": 1350
+      },
+      "http_req_receiving": {
+        "avg": 15,
+        "min": 3,
+        "med": 12,
+        "max": 80,
+        "p(90)": 40,
+        "p(95)": 50,
+        "p(99)": 70
+      },
+      "http_req_failed": {
+        "total": 15,
+        "rate": 0.02
+      },
+      "checks": {
+        "passes": 730,
+        "failures": 20,
+        "rate": 0.973
+      },
+      "iterations": 750,
+      "vus_max": 300,
+      "vus": 0,
+      "explicit_end_of_profile": true
+    }
+  },
+  "metric": "summary"
+}
