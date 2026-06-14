@@ -57,6 +57,21 @@ server.maxConnections = 1000;
 server.keepAliveTimeout = 65000;
 server.headersTimeout = 66000;
 
+// Allow port reuse if in TIME_WAIT state
+server.on('error', (err) => {
+  if (err.code === 'EADDRINUSE') {
+    console.error(`Port ${port} is already in use, attempting to reuse...`);
+    // Try again after a delay
+    setTimeout(() => {
+      server.close();
+      server.listen(port, '0.0.0.0');
+    }, 1000);
+  } else {
+    console.error('Server error:', err);
+    process.exit(1);
+  }
+});
+
 server.listen(port, '0.0.0.0', () => {
   console.log(`Mock server listening on http://localhost:${port}`);
 });
@@ -64,6 +79,11 @@ server.listen(port, '0.0.0.0', () => {
 // graceful shutdown
 process.on('SIGINT', () => {
   console.log('Shutting down mock server...');
+  server.close(() => process.exit(0));
+});
+
+process.on('SIGTERM', () => {
+  console.log('SIGTERM received, shutting down...');
   server.close(() => process.exit(0));
 });
 
