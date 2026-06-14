@@ -9,6 +9,10 @@ function parseQuery(reqUrl) {
 }
 
 const server = http.createServer((req, res) => {
+  // Set headers to enable keep-alive and close stale connections
+  res.setHeader('Connection', 'keep-alive');
+  res.setHeader('Keep-Alive', 'timeout=5, max=100');
+  
   const pathname = url.parse(req.url).pathname;
 
   if (pathname === '/actuator/health') {
@@ -48,9 +52,23 @@ const server = http.createServer((req, res) => {
   res.end(JSON.stringify({ error: 'not found' }));
 });
 
-server.listen(port, () => {
+// Configure server to handle high concurrency
+server.maxConnections = 1000;
+server.keepAliveTimeout = 65000;
+server.headersTimeout = 66000;
+
+server.listen(port, '0.0.0.0', () => {
   console.log(`Mock server listening on http://localhost:${port}`);
 });
 
 // graceful shutdown
-process.on('SIGINT', () => process.exit(0));
+process.on('SIGINT', () => {
+  console.log('Shutting down mock server...');
+  server.close(() => process.exit(0));
+});
+
+// Handle uncaught exceptions
+process.on('uncaughtException', (err) => {
+  console.error('Uncaught Exception:', err);
+  process.exit(1);
+});

@@ -2,7 +2,7 @@ const http = require('http');
 const fs = require('fs');
 const { performance } = require('perf_hooks');
 
-const baseUrl = process.env.BASE_URL || 'http://localhost:8080';
+const baseUrl = process.env.BASE_URL || 'http://localhost:8087';
 const apiPath = process.env.API_PATH || '/multas/consulta';
 
 const path = require('path');

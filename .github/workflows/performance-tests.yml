@@ -1,0 +1,121 @@
+name: Complete Test Suite
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'perf/**'
+      - 'data/**'
+      - 'scenarios/**'
+      - 'tests/**'
+      - 'package.json'
+      - '.github/workflows/**'
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  smoke-test:
+    name: Smoke Test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-node@v3
+        with:
+          node-version: '20'
+      - run: npm ci
+      - run: choco install k6 -y
+      - run: npm run test:smoke
+      - uses: actions/upload-artifact@v3
+        if: always()
+        with:
+          name: smoke-results
+          path: perf/results/smoke.json
+
+  baseline-test:
+    name: Baseline Test
+    runs-on: windows-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-node@v3
+        with:
+          node-version: '20'
+      - run: npm ci
+      - run: choco install k6 -y
+      - run: npm run test:baseline
+      - uses: actions/upload-artifact@v3
+        if: always()
+        with:
+          name: baseline-results
+          path: perf/results/baseline.json
+
+  load-test:
+    name: Load Test
+    runs-on: windows-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-node@v3
+        with:
+          node-version: '20'
+      - run: npm ci
+      - run: choco install k6 -y
+      - run: npm run test:load
+      - uses: actions/upload-artifact@v3
+        if: always()
+        with:
+          name: load-results
+          path: perf/results/load.json
+
+  stress-test:
+    name: Stress Test
+    runs-on: windows-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-node@v3
+        with:
+          node-version: '20'
+      - run: npm ci
+      - run: choco install k6 -y
+      - run: npm run test:stress
+      - uses: actions/upload-artifact@v3
+        if: always()
+        with:
+          name: stress-results
+          path: perf/results/stress.json
+
+  summary:
+    name: Test Summary
+    runs-on: windows-latest
+    needs: [smoke-test]
+    if: always()
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Download all artifacts
+        uses: actions/download-artifact@v3
+      
+      - name: Generate summary
+        run: |
+          echo "## Test Execution Summary" > summary.md
+          echo "" >> summary.md
+          echo "### Executed Tests:" >> summary.md
+          echo "- Smoke Test: ${{ needs.smoke-test.result }}" >> summary.md
+          echo "" >> summary.md
+          echo "### Artifacts Generated:" >> summary.md
+          Get-ChildItem -Recurse | Where-Object { $_.Extension -eq '.json' } | ForEach-Object { echo "- $_" >> summary.md }
+      
+      - name: Comment with summary
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v6
+        with:
+          script: |
+            const fs = require('fs');
+            const summary = fs.readFileSync('summary.md', 'utf8');
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: summary
+            });

@@ -4,14 +4,15 @@ import { SharedArray } from 'k6/data';
 
 // Configuration from environment variables
 const SCENARIO = __ENV.SCENARIO || 'smoke';
-const BASE_URL = __ENV.BASE_URL || 'http://localhost:8080';
+const BASE_URL = __ENV.BASE_URL || 'http://localhost:8087';
 const API_PATH = __ENV.API_PATH || '/multas/consulta';
 const REQUEST_METHOD = (__ENV.REQUEST_METHOD || 'GET').toUpperCase();
 const TIMEOUT_MS = Number(__ENV.TIMEOUT_MS || 2000);
+const DATA_FILE = __ENV.DATA_FILE || '../../data/consultas.json';
 
 // Load test data from JSON file
 const consultas = new SharedArray('consultas-data', function () {
-  return JSON.parse(open('../data/consultas.json'));
+  return JSON.parse(open(DATA_FILE));
 });
 
 // Define all scenarios with consistent configuration
@@ -128,7 +129,9 @@ export default function () {
     'status permitido': (r) => [200, 404].includes(r.status),
     'latencia individual < 800 ms': (r) => r.timings.duration < 800,
     'respuesta con body': (r) => typeof r.body !== 'undefined',
-    'content-type presente': (r) => !!r.headers['Content-Type'],
+    'content-type presente': (r) => {
+      return !!(r.headers['Content-Type'] || r.headers['content-type']);
+    },
   });
 
   sleep(1);

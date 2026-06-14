@@ -1,5 +1,5 @@
 export const config = {
-  baseUrl: __ENV.BASE_URL || 'http://localhost:8080',
+  baseUrl: __ENV.BASE_URL || 'http://localhost:8087',
   apiPath: __ENV.API_PATH || '/multas/consulta',
   requestMethod: (__ENV.REQUEST_METHOD || 'GET').toUpperCase(),
   authToken: __ENV.AUTH_TOKEN || '',

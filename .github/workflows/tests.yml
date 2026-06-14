@@ -1,0 +1,83 @@
+name: k6 Performance Tests
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+  schedule:
+    # Run tests daily at 8 AM UTC
+    - cron: '0 8 * * *'
+
+jobs:
+  test:
+    runs-on: windows-latest
+    
+    strategy:
+      matrix:
+        scenario: [smoke, baseline, load, stress, spike, soak]
+    
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '20'
+      
+      - name: Install dependencies
+        run: npm ci
+      
+      - name: Install k6
+        run: |
+          choco install k6 -y
+          k6 version
+      
+      - name: Run ${{ matrix.scenario }} test
+        run: npm run test:${{ matrix.scenario }}
+        continue-on-error: false
+      
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v3
+        with:
+          name: test-results-${{ matrix.scenario }}
+          path: perf/results/${{ matrix.scenario }}.json
+      
+      - name: Comment PR with results
+        if: github.event_name == 'pull_request' && always()
+        uses: actions/github-script@v6
+        with:
+          script: |
+            const fs = require('fs');
+            const resultFile = 'perf/results/${{ matrix.scenario }}.json';
+            
+            if (!fs.existsSync(resultFile)) {
+              console.log('Result file not found');
+              return;
+            }
+            
+            const results = JSON.parse(fs.readFileSync(resultFile, 'utf8'));
+            const lastLine = results.split('\n').filter(l => l.trim()).pop();
+            
+            if (lastLine && lastLine.includes('aggregationData')) {
+              try {
+                const data = JSON.parse(lastLine).data;
+                const comment = `
+### 📊 k6 ${{ matrix.scenario }} Test Results
+
+- **VUs**: ${data.vus}
+- **Iterations**: ${data.iterations}
+- **Failed**: ${data.http_req_failed || 'N/A'}
+- **Avg Duration**: ${data.http_req_duration ? data.http_req_duration.avg : 'N/A'}ms
+                `;
+                github.rest.issues.createComment({
+                  issue_number: context.issue.number,
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  body: comment
+                });
+              } catch (e) {
+                console.log('Could not parse results');
+              }
+            }
